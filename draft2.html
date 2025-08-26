@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Digital Loveletter?</title>
+
+  <!-- Fonts: elegant script + classic serif -->
+  <link href="https://fonts.googleapis.com/css2?family=Allura&display=swap" rel="stylesheet">
+
+  <!-- Confetti for celebration -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root{
+      /* Coffee letter palette */
+      --parchment:#F1E9D2;   /* parchment paper */   /* Figma Parchment */ 
+      --parchment-edge:#E9DFC3;
+      --ink:#2E2218;         /* deep espresso text */
+      --coffee:#6F4E37;      /* coffee brown */
+      --mocha:#8C6A4F;       /* mocha accent */
+      --latte:#D9C3A6;       /* light latte border */
+      --seal:#A46B3E;        /* wax seal brown */
+      --seal-deep:#8C582F;
+      --yes:#2F7D44;         /* forest/coffee green */
+      --no:#8A2E1C;          /* brick/roast red */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100svh;
+      background:
+        radial-gradient(1200px 800px at 50% -10%, #EADCC2 0, #FBF7EE 45%),
+        linear-gradient(180deg,#FBF7EE,#F6F0E4);
+      color:var(--ink);
+      font-family:"Playfair Display", Georgia, "Times New Roman", serif;
+      display:grid; place-items:center; padding:24px;
+    }
+
+    /* Page 1: Coffee letter */
+    .letter{
+      width:min(780px,100%);
+      background: var(--parchment);
+      border-radius: 14px;
+      padding:42px 34px 30px;
+      box-shadow:
+        0 25px 60px rgba(0,0,0,.12),
+        inset 0 0 0 2px rgba(0,0,0,.05);
+      position:relative; isolation:isolate;
+      border:1px solid var(--latte);
+    }
+    .letter:before{
+      content:""; position:absolute; inset:0; border-radius:14px;
+      background:
+        radial-gradient(1600px 300px at 50% -20%, rgba(255,255,255,.6), transparent 60%),
+        radial-gradient(100% 60% at 50% 120%, rgba(0,0,0,.06), transparent 70%);
+      pointer-events:none; z-index:-1;
+    }
+    /* Subtle deckled glow */
+    .letter:after{
+      content:""; position:absolute; inset:-10px; border-radius:18px;
+      background:
+        repeating-linear-gradient(135deg, var(--parchment-edge), var(--parchment-edge) 8px, #EFE1C7 8px, #EFE1C7 16px);
+      filter:blur(6px); z-index:-2;
+    }
+
+    .script{
+      font-family:"Great Vibes", "Brush Script MT", cursive;
+      font-size:2.2rem; color:var(--coffee);
+      line-height:1.2; margin:0 0 12px; letter-spacing:.3px;
+    }
+    .lead{
+      font-size:1.1rem; color:#4B3A2A; line-height:1.85; margin:18px 0 16px;
+    }
+    .signature{ margin-top:22px; color:#5A4736; font-style:italic }
+    .wax-seal{
+      display:inline-block; margin-top:18px;
+      background:radial-gradient(circle at 30% 30%, #C08B57, var(--seal));
+      color:#fff; padding:8px 14px; border-radius:999px; font-weight:700; font-size:.9rem;
+      box-shadow:0 6px 18px rgba(164,107,62,.35), inset 0 2px 0 rgba(255,255,255,.35);
+      border:1px solid rgba(0,0,0,.06);
+    }
+
+    .buttons{ display:flex; gap:12px; flex-wrap:wrap; margin-top:22px }
+    button{
+      appearance:none; border:0; cursor:pointer; font-weight:700;
+      padding:14px 18px; border-radius:12px;
+      transition:transform .06s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+    }
+    .primary{
+      background:var(--coffee); color:#FDF8F2;
+      box-shadow:0 10px 20px rgba(111,78,55,.28), inset 0 1px 0 rgba(255,255,255,.2);
+      border:1px solid rgba(0,0,0,.08);
+    }
+    .primary:hover{ transform:translateY(-1px); background:#5F4333 }
+    .primary:active{ transform:translateY(0); background:#52392C }
+
+    /* Page 2: Popup coffee letter */
+    .modal{ position:fixed; inset:0; display:none; background:rgba(0,0,0,.45); backdrop-filter:blur(2px); z-index:50; padding:22px; align-items:center; justify-content:center }
+    .modal.show{ display:flex }
+    .popup-letter{
+      width:min(680px,100%); background:var(--parchment); border-radius:16px;
+      padding:32px 28px 26px;
+      box-shadow:0 24px 60px rgba(0,0,0,.35), inset 0 0 0 2px rgba(0,0,0,.05);
+      position:relative; text-align:left; border:1px solid var(--latte);
+    }
+    .popup-letter h2{
+      font-family:"Playfair Display", serif; font-size:1.25rem; color:var(--coffee); margin:0 0 8px;
+    }
+    .popup-letter p{ color:#4B3A2A; line-height:1.95; margin:8px 0 12px }
+    .close-x{ position:absolute; top:10px; right:12px; background:transparent; color:#6A5542; font-size:22px; padding:6px 10px }
+    .popup-letter .ask-big {
+    font-size: 1.6rem;     
+    line-height: 1.4;
+    font-weight: 600;      
+    color: var(--coffee);  
+    }
+    .popup-letter .ask-small {
+    font-size: 1.0rem;     
+    line-height: 1.8;
+    font-style: italic;
+    color: #4B3A2A;        
+    }   
+
+
+    .yes{ background:var(--yes); color:#fff; box-shadow:0 8px 18px rgba(47,125,68,.25) }
+    .no { background:var(--no);  color:#fff; box-shadow:0 8px 18px rgba(138,46,28,.25) }
+
+    .prompt{ margin-top:10px; color:var(--coffee); font-weight:600; min-height:1.2em }
+
+    /* Celebration modal */
+    .celebrate{ position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.35); backdrop-filter:blur(2px); padding:20px; z-index:60 }
+    .celebrate.show{ display:grid }
+    .celebrate-card{
+      background:#fff; border-radius:18px; width:min(560px,100%); padding:20px; text-align:center;
+      box-shadow:0 16px 40px rgba(0,0,0,.25); position:relative; overflow:hidden;
+    }
+    .celebrate-card img{
+      width:140px; height:140px; object-fit:cover; border-radius:50%;
+      box-shadow:0 10px 20px rgba(0,0,0,.2); margin-top:8px;
+    }
+    .hearts{ position:absolute; inset:0; pointer-events:none; overflow:hidden }
+    .heart{ position:absolute; font-size:18px; animation:floatUp 4s linear forwards; opacity:.9; filter:drop-shadow(0 3px 6px rgba(0,0,0,.15))}
+    @keyframes floatUp{
+      0%{ transform:translateY(40px) scale(.9) rotate(0); opacity:0 }
+      10%{ opacity:1 }
+      100%{ transform:translateY(-120%) scale(1.6) rotate(12deg); opacity:0 }
+    }
+
+    footer{ text-align:center; color:#9b8a78; padding:14px; font-size:.9rem }
+  </style>
+</head>
+<body>
+  <!-- Page 1: Coffee love letter -->
+  <div class="letter" id="page-1">
+    <h1 class="script">To my love,</h1>
+    <p class="lead">
+      I think it's been exactly a month since we first stupidly matched on hinge. Little did I know then how much that one simple date (with a smoker addict) would change my life.
+      You became proof that maybe god fairies are real and they were looking after me and waited for the perfect moment to bring you into my life. You are everything that I could ever wish for and much more (ok dont be egoistic now).
+      ☕💌
+    </p>
+    <p class="lead">
+      I love how every moment has felt absolutely magical with us. I love the way you always remember everything I have said to you even if I forget it. 
+      I love the way you've been giving me forehead kisses day 1. I love that I can make you happy and that I can help you sleep. I love the cringe romantic that you are sometimes,
+      while trying to cover that up with 'tharki' comments. AHHH zyada sweet ho rahi hun.
+    </p>
+    <p class="lead">
+      But anyways, I always want to be making you smile and give you a reason to take a break. There is no one else I can imagine being so happy with.
+      And as we know, there has been no one who has made me smile the way you do in a long time. I will never let you forget how special you are to me.
+      I can't to make so many more "crazy" memories with a love that feels out of an american teen show.
+    </p>
+    <div class="signature">From your cutu,</div>
+    <div class="buttons">
+      <button class="wax-seal" id="open-ask">Just one more little thing →</button>
+    </div>
+  </div>
+
+  <!-- Page 2: Popup letter with the ask -->
+  <div class="modal" id="ask-modal" aria-modal="true" role="dialog">
+    <div class="popup-letter" role="document">
+      <button class="close-x" id="close-ask" aria-label="Close">✕</button>
+      <h2>The long awaited question…</h2>
+      <p class="ask-big">Will you officially be my boyfriend?</p>
+      <p class="ask-small">No one is getting down on any knees for you or ironing your clothes. Toh soch lo.</p>
+      <div class="buttons">
+        <button class="yes" id="yes">Yes</button>
+        <button class="no" id="no">No</button>
+      </div>
+      <div class="prompt" id="prompt"></div>
+    </div>
+  </div>
+
+  <!-- Celebration Modal -->
+  <div class="celebrate" id="celebrate">
+    <div class="celebrate-card">
+      <div class="hearts" id="hearts"></div>
+      <h2>Of course you said yes. 💞</h2>
+      <img src="https://images.unsplash.com/photo-1520975922533-6b0f0f49b9d6?q=80&w=400&auto=format&fit=crop" alt="Happy us">
+      <p class="lead" style="text-align:center">You can kiss me now, just kidding, PDA still exits 🥰</p>
+      <div class="buttons" style="justify-content:center;">
+        <button class="primary" id="close-celebrate">Okay bye now. </button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    // Open/close the popup "letter"
+    const askModal = document.getElementById('ask-modal');
+    const openAsk = document.getElementById('open-ask');
+    const closeAsk = document.getElementById('close-ask');
+
+    openAsk.addEventListener('click', () => { askModal.classList.add('show'); });
+    closeAsk.addEventListener('click', () => { askModal.classList.remove('show'); });
+    askModal.addEventListener('click', (e) => { if (e.target === askModal) askModal.classList.remove('show'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') askModal.classList.remove('show'); });
+
+    // No-button playful prompts
+    const noBtn = document.getElementById('no');
+    const prompt = document.getElementById('prompt');
+    const prompts = [
+      "Really? You're gonna say no to me? ",
+      "Okay no more raw for you. 🚫",
+      "Let’s call it a typo and try again. ⌨️",
+      "Okay mat karo, chali jati hun. 🤗"
+    ];
+    let tries = 0;
+    noBtn.addEventListener('click', () => {
+      prompt.textContent = prompts[tries % prompts.length];
+      tries++;
+      const yesBtn = document.getElementById('yes');
+      const scaleNo = Math.max(0.85, 1 - 0.05 * tries);
+      const scaleYes = Math.min(1.3, 1 + 0.06 * tries);
+      noBtn.style.transform = `scale(${scaleNo})`;
+      yesBtn.style.transform = `scale(${scaleYes})`;
+    });
+
+    // Yes-button celebration
+    const celebrateModal = document.getElementById('celebrate');
+    const yesBtn = document.getElementById('yes');
+    const heartsLayer = document.getElementById('hearts');
+    const closeCelebrate = document.getElementById('close-celebrate');
+
+    yesBtn.addEventListener('click', () => {
+      askModal.classList.remove('show');
+      celebrateModal.classList.add('show');
+      fireConfetti();
+      releaseHearts(40);
+    });
+    closeCelebrate.addEventListener('click', () => { celebrateModal.classList.remove('show'); });
+
+    function fireConfetti(){
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const confettiOpts = { disableForReducedMotion: true };
+      if (!prefersReduced && window.confetti){
+        confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 }, ...confettiOpts});
+        confetti({ particleCount: 80, angle: 60, spread: 55, origin: { x: 0 }, ...confettiOpts});
+        confetti({ particleCount: 80, angle: 120, spread: 55, origin: { x: 1 }, ...confettiOpts});
+        setTimeout(() => confetti({ particleCount: 40, spread: 80, origin: { y: 0.7 }, scalar: 1.2, ...confettiOpts}), 250);
+      }
+    }
+    function releaseHearts(count=30){
+      for (let i=0;i<count;i++){
+        const span = document.createElement('span');
+        span.className = 'heart';
+        span.textContent = '💖';
+        span.style.left = Math.random()*100 + '%';
+        span.style.bottom = (-10 + Math.random()*20) + 'px';
+        span.style.animationDuration = (3 + Math.random()*3) + 's';
+        span.style.fontSize = (16 + Math.random()*22) + 'px';
+        heartsLayer.appendChild(span);
+        setTimeout(()=> span.remove(), 6000);
+      }
+    }
+  </script>
+</body>
+</html>
